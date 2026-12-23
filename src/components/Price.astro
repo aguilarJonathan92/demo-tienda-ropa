@@ -1,0 +1,17 @@
+---
+import { SITE } from '../config/site';
+import { formatPrice } from '../lib/format';
+
+interface Props {
+  value: number;
+  size?: 'sm' | 'lg';
+}
+const { value, size = 'sm' } = Astro.props;
+---
+
+<div>
+  <p class:list={['font-semibold text-carbon-900', size === 'lg' ? 'text-3xl' : 'text-lg']}>
+    {formatPrice(value)}
+  </p>
+  <p class:list={['text-carbon-700', size === 'lg' ? 'text-sm' : 'text-xs']}>{SITE.taxNotice}</p>
+</div>

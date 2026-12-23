@@ -1,10 +1,104 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { SITE } from '../config/site';
+import { CATEGORIES, PRODUCTS } from '../data/products';
+import { getProductImage } from '../lib/images';
+import hero from '../assets/hero/tienda.jpg';
+
+const featured = PRODUCTS.filter((p) => p.featured).slice(0, 6);
+const categories = CATEGORIES.map((c) => ({
+  ...c,
+  cover: PRODUCTS.find((p) => p.category === c.id),
+})).filter((c) => c.cover);
 ---
 
 <Layout>
-  <section class="mx-auto max-w-6xl px-4 py-16">
-    <h1 class="font-display text-4xl font-bold">Trama Sur</h1>
-    <p class="mt-4 text-carbon-700">En construcción.</p>
+  <section class="relative isolate overflow-hidden bg-carbon-900 text-arena-50">
+    <Image
+      src={hero}
+      alt=""
+      widths={[480, 800, 1200]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 h-full w-full object-cover opacity-45"
+    />
+    <div class="mx-auto max-w-6xl px-4 py-20 sm:py-28">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-arena-200">Otoño · Invierno</p>
+      <h1 class="mt-3 max-w-xl font-display text-4xl leading-tight font-bold sm:text-5xl">
+        Ropa simple, hecha para durar.
+      </h1>
+      <p class="mt-4 max-w-md text-lg text-arena-100">{SITE.description}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="/catalogo"
+          class="inline-flex min-h-12 items-center rounded-full bg-arena-50 px-6 font-semibold text-carbon-900 hover:bg-white"
+        >
+          Ver catálogo
+        </a>
+        <a
+          href="#novedades"
+          class="inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-arena-50 ring-1 ring-arena-200 hover:bg-white/10"
+        >
+          Novedades
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pt-14" aria-labelledby="titulo-categorias">
+    <h2 id="titulo-categorias" class="font-display text-2xl font-bold sm:text-3xl">Categorías</h2>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {
+        categories.map((c) => (
+          <li>
+            <a
+              href={`/catalogo?cat=${c.id}`}
+              class="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-carbon-800"
+            >
+              <Image
+                src={getProductImage(c.cover!.image)}
+                alt=""
+                widths={[240, 400, 600]}
+                sizes="(min-width: 640px) 33vw, 50vw"
+                class="h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-105 group-hover:opacity-60"
+              />
+              <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carbon-900/90 to-transparent p-3 font-semibold text-white">
+                {c.label}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="novedades" class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-14" aria-labelledby="titulo-novedades">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="titulo-novedades" class="font-display text-2xl font-bold sm:text-3xl">Novedades</h2>
+      <a href="/catalogo" class="text-sm font-semibold text-terracota-700 underline underline-offset-4">Ver todo</a>
+    </div>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+      {featured.map((p) => <ProductCard product={p} />)}
+    </ul>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pt-14">
+    <div class="grid gap-6 rounded-lg bg-arena-100 p-6 sm:grid-cols-3">
+      <div>
+        <h2 class="font-semibold">Comprá por WhatsApp</h2>
+        <p class="mt-1 text-sm text-carbon-700">Elegí producto y talle, y te respondemos con stock y formas de pago.</p>
+      </div>
+      <div>
+        <h2 class="font-semibold">Envíos a todo el país</h2>
+        <p class="mt-1 text-sm text-carbon-700">Coordinamos el envío o el retiro cuando confirmás tu pedido.</p>
+      </div>
+      <div>
+        <h2 class="font-semibold">Cambios sin vueltas</h2>
+        <p class="mt-1 text-sm text-carbon-700">Si el talle no te queda, lo cambiamos dentro de los 30 días.</p>
+      </div>
+    </div>
   </section>
 </Layout>

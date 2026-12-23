@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { IMAGE_CREDITS } from '../data/imageCredits';
+---
+
+<Layout title="Créditos de imágenes" description="Origen y licencia de las fotografías usadas en este sitio de demostración.">
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="font-display text-3xl font-bold">Créditos de imágenes</h1>
+    <p class="mt-4 text-carbon-800">
+      Este es un sitio de demostración: la marca y los productos son ficticios. Todas las fotos provienen de
+      <a href="https://commons.wikimedia.org" class="underline">Wikimedia Commons</a> y tienen licencias libres que
+      permiten su uso: CC0 (dominio público) o CC BY 2.0 (con atribución al autor). Ninguno de los autores ni de las
+      personas fotografiadas respalda a la marca.
+    </p>
+    <ul class="mt-8 divide-y divide-arena-200 border-y border-arena-200">
+      {
+        IMAGE_CREDITS.map((c) => (
+          <li class="py-4 text-sm">
+            <p class="font-medium text-carbon-900">“{c.title}”</p>
+            <p class="text-carbon-700">
+              Autor: {c.author} · Licencia: <a href={c.licenseUrl} class="underline">{c.license}</a>
+            </p>
+            <p class="flex flex-wrap gap-x-4 text-carbon-700">
+              <a href={c.commonsUrl} class="underline">Ver en Wikimedia Commons</a>
+              {c.originalUrl && <a href={c.originalUrl} class="underline">Publicación original</a>}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>

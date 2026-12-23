@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../data/products';
+import { getCategoryLabel } from '../data/products';
+import { getProductImage } from '../lib/images';
+import Price from './Price.astro';
+
+interface Props {
+  product: Product;
+  /** true solo para las primeras tarjetas visibles al cargar (mejora el LCP). */
+  eager?: boolean;
+}
+const { product, eager = false } = Astro.props;
+---
+
+<li
+  class="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-arena-200 transition hover:shadow-md"
+  data-product
+  data-category={product.category}
+  data-sizes={product.sizes.join('|')}
+>
+  <div class="aspect-[4/5] overflow-hidden bg-arena-100">
+    <Image
+      src={getProductImage(product.image)}
+      alt={product.imageAlt}
+      widths={[240, 360, 480, 720]}
+      sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+    />
+  </div>
+  <div class="flex flex-1 flex-col gap-1 p-3">
+    <p class="text-xs uppercase tracking-wide text-carbon-700">{getCategoryLabel(product.category)}</p>
+    <h3 class="font-medium leading-snug">
+      <a href={`/producto/${product.slug}`} class="after:absolute after:inset-0 hover:text-terracota-700">
+        {product.name}
+      </a>
+    </h3>
+    <p class="text-xs text-carbon-700">
+      <span class="sr-only">Talles: </span>{product.sizes.join(' · ')}
+    </p>
+    <div class="mt-auto pt-2">
+      <Price value={product.price} />
+    </div>
+  </div>
+</li>

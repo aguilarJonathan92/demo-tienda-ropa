@@ -1,0 +1,151 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Price from '../../components/Price.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import WhatsAppIcon from '../../components/WhatsAppIcon.astro';
+import { PRODUCTS, getCategoryLabel, type Product } from '../../data/products';
+import { getProductImage } from '../../lib/images';
+import { whatsappMessage, whatsappUrl } from '../../lib/format';
+
+export const getStaticPaths = (() =>
+  PRODUCTS.map((product) => ({ params: { slug: product.slug }, props: { product } }))) satisfies GetStaticPaths;
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const image = getProductImage(product.image);
+const ogImage = await getImage({ src: image, width: 1200, format: 'jpg' });
+const pageUrl = new URL(`/producto/${product.slug}`, Astro.site).href;
+const singleSize = product.sizes.length === 1 ? product.sizes[0] : undefined;
+
+// Enlace que funciona incluso sin JavaScript (sin talle si hay varios).
+const fallbackHref = whatsappUrl(
+  whatsappMessage({ name: product.name, price: product.price, size: singleSize, url: pageUrl }),
+);
+const related = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+---
+
+<Layout title={product.name} description={product.description} image={ogImage.src} type="product">
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+    <nav aria-label="Ruta de navegación" class="text-sm text-carbon-700">
+      <ol class="flex flex-wrap gap-1">
+        <li><a href="/" class="hover:underline">Inicio</a> /</li>
+        <li><a href="/catalogo" class="hover:underline">Catálogo</a> /</li>
+        <li>
+          <a href={`/catalogo?cat=${product.category}`} class="hover:underline">{getCategoryLabel(product.category)}</a> /
+        </li>
+        <li aria-current="page" class="font-medium text-carbon-900">{product.name}</li>
+      </ol>
+    </nav>
+
+    <div class="mt-4 grid gap-8 md:grid-cols-2 md:gap-12">
+      <div class="overflow-hidden rounded-lg bg-arena-100">
+        <Image
+          src={image}
+          alt={product.imageAlt}
+          widths={[360, 540, 720, 1080]}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="aspect-[4/5] h-full w-full object-cover"
+        />
+      </div>
+
+      <div>
+        <p class="text-sm uppercase tracking-wide text-carbon-700">{getCategoryLabel(product.category)}</p>
+        <h1 class="mt-1 font-display text-3xl font-bold sm:text-4xl">{product.name}</h1>
+        <div class="mt-4">
+          <Price value={product.price} size="lg" />
+        </div>
+        <p class="mt-6 text-lg text-carbon-800">{product.description}</p>
+
+        <form id="compra" class="mt-8" data-name={product.name} data-price={product.price} data-url={pageUrl}>
+          <fieldset>
+            <legend class="font-semibold">
+              {singleSize ? 'Talle' : 'Elegí tu talle'}
+            </legend>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {
+                product.sizes.map((s) => (
+                  <label class="relative">
+                    <input
+                      type="radio"
+                      name="talle"
+                      value={s}
+                      checked={s === singleSize}
+                      required
+                      class="peer sr-only"
+                    />
+                    <span class="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-md border border-carbon-700 bg-white px-3 font-medium peer-checked:border-carbon-900 peer-checked:bg-carbon-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-terracota-700">
+                      {s}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <p id="aviso-talle" class="mt-3 hidden text-sm font-medium text-terracota-700" role="alert">
+            Elegí un talle para continuar.
+          </p>
+          <a
+            id="btn-whatsapp"
+            href={fallbackHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1a7f4b] px-6 font-semibold text-white hover:bg-[#156b3f] sm:w-auto"
+          >
+            <WhatsAppIcon />
+            Pedir por WhatsApp
+            <span class="sr-only">(se abre en una pestaña nueva)</span>
+          </a>
+        </form>
+
+        <h2 class="mt-10 font-semibold">Detalles</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-carbon-800">
+          {product.details.map((d) => <li>{d}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="mt-16" aria-labelledby="titulo-relacionados">
+          <h2 id="titulo-relacionados" class="font-display text-2xl font-bold">También te puede gustar</h2>
+          <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+            {related.map((p) => <ProductCard product={p} />)}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Layout>
+
+<script>
+  import { whatsappMessage, whatsappUrl } from '../../lib/format';
+
+  const form = document.querySelector<HTMLFormElement>('#compra')!;
+  const btn = document.querySelector<HTMLAnchorElement>('#btn-whatsapp')!;
+  const aviso = document.querySelector<HTMLElement>('#aviso-talle')!;
+  const { name = '', price = '0', url } = form.dataset;
+
+  const selected = () => form.querySelector<HTMLInputElement>('input[name="talle"]:checked')?.value;
+
+  function update() {
+    const size = selected();
+    btn.href = whatsappUrl(whatsappMessage({ name, price: Number(price), size, url }));
+    if (size) aviso.classList.add('hidden');
+  }
+
+  form.addEventListener('change', update);
+  btn.addEventListener('click', (e) => {
+    if (!selected()) {
+      e.preventDefault();
+      aviso.classList.remove('hidden');
+      form.querySelector<HTMLInputElement>('input[name="talle"]')?.focus();
+    }
+  });
+  update();
+</script>

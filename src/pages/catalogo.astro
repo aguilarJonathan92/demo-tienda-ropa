@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { ALL_SIZES, CATEGORIES, PRODUCTS } from '../data/products';
+
+const selectClass =
+  'mt-1 block min-h-11 w-full rounded-md border border-arena-200 bg-white px-3 text-base text-carbon-900 focus:border-carbon-700';
+---
+
+<Layout
+  title="Catálogo"
+  description="Catálogo completo de Trama Sur: remeras, camisas, sweaters, jeans, camperas y accesorios. Filtrá por categoría y talle."
+>
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <h1 class="font-display text-3xl font-bold sm:text-4xl">Catálogo</h1>
+
+    <form id="filtros" class="mt-6 hidden gap-3 sm:flex sm:items-end" aria-label="Filtrar productos" data-js-only>
+      <div class="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
+        <div>
+          <label for="f-cat" class="text-sm font-medium">Categoría</label>
+          <select id="f-cat" name="cat" class={selectClass}>
+            <option value="">Todas</option>
+            {CATEGORIES.map((c) => <option value={c.id}>{c.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="f-talle" class="text-sm font-medium">Talle</label>
+          <select id="f-talle" name="talle" class={selectClass}>
+            <option value="">Todos</option>
+            {ALL_SIZES.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </div>
+      </div>
+      <button
+        type="reset"
+        class="mt-3 min-h-11 rounded-md px-4 text-sm font-semibold text-terracota-700 underline underline-offset-4 hover:bg-arena-100 sm:mt-0"
+      >
+        Limpiar filtros
+      </button>
+    </form>
+
+    <p id="resultado" class="mt-4 text-sm text-carbon-700" role="status" aria-live="polite">
+      {PRODUCTS.length} productos
+    </p>
+
+    <ul id="grilla" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      {PRODUCTS.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+    </ul>
+
+    <p id="sin-resultados" class="mt-8 hidden rounded-lg bg-arena-100 p-6 text-center">
+      No hay productos con esos filtros. <button type="button" id="limpiar-vacio" class="font-semibold text-terracota-700 underline underline-offset-4">Limpiar filtros</button>
+    </p>
+  </div>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filtros')!;
+  const cat = document.querySelector<HTMLSelectElement>('#f-cat')!;
+  const talle = document.querySelector<HTMLSelectElement>('#f-talle')!;
+  const status = document.querySelector<HTMLElement>('#resultado')!;
+  const empty = document.querySelector<HTMLElement>('#sin-resultados')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-product]')];
+
+  form.classList.remove('hidden');
+  form.classList.add('flex', 'flex-col');
+
+  const valid = (select: HTMLSelectElement, value: string | null) =>
+    value && [...select.options].some((o) => o.value === value) ? value : '';
+
+  // Estado inicial desde la URL (?cat=...&talle=...), así los filtros se pueden compartir.
+  const params = new URLSearchParams(location.search);
+  cat.value = valid(cat, params.get('cat'));
+  talle.value = valid(talle, params.get('talle'));
+
+  function apply(updateUrl: boolean) {
+    let visible = 0;
+    for (const card of cards) {
+      const okCat = !cat.value || card.dataset.category === cat.value;
+      const okTalle = !talle.value || (card.dataset.sizes ?? '').split('|').includes(talle.value);
+      const show = okCat && okTalle;
+      card.hidden = !show;
+      if (show) visible++;
+    }
+    status.textContent = visible === 1 ? '1 producto' : `${visible} productos`;
+    empty.classList.toggle('hidden', visible > 0);
+
+    if (updateUrl) {
+      const q = new URLSearchParams();
+      if (cat.value) q.set('cat', cat.value);
+      if (talle.value) q.set('talle', talle.value);
+      const qs = q.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+  }
+
+  form.addEventListener('change', () => apply(true));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('reset', () => setTimeout(() => apply(true)));
+  document.querySelector('#limpiar-vacio')!.addEventListener('click', () => {
+    form.reset();
+    cat.focus();
+  });
+
+  apply(false);
+</script>
