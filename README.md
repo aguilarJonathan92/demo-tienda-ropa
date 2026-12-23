@@ -27,7 +27,8 @@ Astro + TypeScript + Tailwind CSS. Sin backend: los pedidos se hacen por WhatsAp
 
 ## Funciones
 
-- Inicio, catálogo con filtros por categoría y talle (los filtros quedan en la URL, p. ej. `/catalogo?cat=camisas&talle=M`) y una página por producto.
+- Inicio, catálogo con buscador instantáneo (ignora tildes y mayúsculas), filtros por categoría y talle y paginación. Todo queda en la URL, p. ej. `/catalogo?q=jean&talle=42&pagina=2`. Productos por página: `catalogPageSize` en `src/config/site.ts`.
+- Una página por producto.
 - Botón "Pedir por WhatsApp" que pide elegir talle y abre el chat con producto, talle, precio y enlace ya escritos.
 - Precios en pesos con la leyenda "Precio sin impuestos nacionales".
 - Imágenes optimizadas (WebP, varios tamaños), HTML semántico, enlace para saltar al contenido, foco visible.

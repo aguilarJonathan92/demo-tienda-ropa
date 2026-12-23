@@ -1,45 +1,71 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
+import { SITE } from '../config/site';
 import { ALL_SIZES, CATEGORIES, PRODUCTS } from '../data/products';
 
-const selectClass =
+const fieldClass =
   'mt-1 block min-h-11 w-full rounded-md border border-arena-200 bg-white px-3 text-base text-carbon-900 focus:border-carbon-700';
+const pageBtn =
+  'flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-semibold ring-1 ring-arena-200 bg-white hover:bg-arena-100 disabled:cursor-not-allowed disabled:opacity-40 aria-[current=page]:bg-carbon-900 aria-[current=page]:text-white aria-[current=page]:ring-carbon-900';
 ---
 
 <Layout
   title="Catálogo"
-  description="Catálogo completo de Trama Sur: remeras, camisas, sweaters, jeans, camperas y accesorios. Filtrá por categoría y talle."
+  description="Catálogo completo de Trama Sur: remeras, camisas, sweaters, jeans, camperas y accesorios. Buscá y filtrá por categoría y talle."
 >
   <div class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="font-display text-3xl font-bold sm:text-4xl">Catálogo</h1>
 
-    <form id="filtros" class="mt-6 hidden gap-3 sm:flex sm:items-end" aria-label="Filtrar productos" data-js-only>
-      <div class="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
+    <form
+      id="filtros"
+      role="search"
+      class="mt-6 hidden"
+      aria-label="Buscar y filtrar productos"
+      data-page-size={SITE.catalogPageSize}
+    >
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end sm:gap-4">
+        <div class="col-span-2 sm:col-span-1">
+          <label for="f-q" class="text-sm font-medium">Buscar</label>
+          <div class="relative">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 mt-0.5 h-5 w-5 -translate-y-1/2 fill-none stroke-carbon-700 stroke-2">
+              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input
+              id="f-q"
+              name="q"
+              type="search"
+              autocomplete="off"
+              enterkeyhint="search"
+              placeholder="Ej.: jean, lana, campera…"
+              class={`${fieldClass} pl-10`}
+            />
+          </div>
+        </div>
         <div>
           <label for="f-cat" class="text-sm font-medium">Categoría</label>
-          <select id="f-cat" name="cat" class={selectClass}>
+          <select id="f-cat" name="cat" class={fieldClass}>
             <option value="">Todas</option>
             {CATEGORIES.map((c) => <option value={c.id}>{c.label}</option>)}
           </select>
         </div>
         <div>
           <label for="f-talle" class="text-sm font-medium">Talle</label>
-          <select id="f-talle" name="talle" class={selectClass}>
+          <select id="f-talle" name="talle" class={fieldClass}>
             <option value="">Todos</option>
             {ALL_SIZES.map((s) => <option value={s}>{s}</option>)}
           </select>
         </div>
+        <button
+          type="reset"
+          class="col-span-2 min-h-11 rounded-md px-4 text-sm font-semibold text-terracota-700 underline underline-offset-4 hover:bg-arena-100 sm:col-span-1"
+        >
+          Limpiar filtros
+        </button>
       </div>
-      <button
-        type="reset"
-        class="mt-3 min-h-11 rounded-md px-4 text-sm font-semibold text-terracota-700 underline underline-offset-4 hover:bg-arena-100 sm:mt-0"
-      >
-        Limpiar filtros
-      </button>
     </form>
 
-    <p id="resultado" class="mt-4 text-sm text-carbon-700" role="status" aria-live="polite">
+    <p id="resultado" class="mt-4 scroll-mt-24 text-sm text-carbon-700" role="status" aria-live="polite" tabindex="-1">
       {PRODUCTS.length} productos
     </p>
 
@@ -47,59 +73,147 @@ const selectClass =
       {PRODUCTS.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
     </ul>
 
-    <p id="sin-resultados" class="mt-8 hidden rounded-lg bg-arena-100 p-6 text-center">
-      No hay productos con esos filtros. <button type="button" id="limpiar-vacio" class="font-semibold text-terracota-700 underline underline-offset-4">Limpiar filtros</button>
-    </p>
+    <div id="sin-resultados" class="mt-8 hidden rounded-lg bg-arena-100 p-6 text-center">
+      <p>No encontramos productos con esa búsqueda o esos filtros.</p>
+      <button type="button" id="limpiar-vacio" class="mt-2 min-h-11 font-semibold text-terracota-700 underline underline-offset-4">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <nav id="paginacion" class="mt-10 hidden" aria-label="Paginación">
+      <ul class="flex flex-wrap items-center justify-center gap-2">
+        <li><button type="button" data-nav="prev" class={pageBtn}><span aria-hidden="true">←</span><span class="ml-1">Anterior</span></button></li>
+        <li class="contents"><ul id="paginas" class="flex flex-wrap gap-2"></ul></li>
+        <li><button type="button" data-nav="next" class={pageBtn}><span class="mr-1">Siguiente</span><span aria-hidden="true">→</span></button></li>
+      </ul>
+    </nav>
+    <template id="tpl-pagina"><li><button type="button" class={pageBtn}></button></li></template>
   </div>
 </Layout>
 
 <script>
+  import { normalize } from '../lib/search';
+
   const form = document.querySelector<HTMLFormElement>('#filtros')!;
+  const q = document.querySelector<HTMLInputElement>('#f-q')!;
   const cat = document.querySelector<HTMLSelectElement>('#f-cat')!;
   const talle = document.querySelector<HTMLSelectElement>('#f-talle')!;
   const status = document.querySelector<HTMLElement>('#resultado')!;
   const empty = document.querySelector<HTMLElement>('#sin-resultados')!;
+  const pager = document.querySelector<HTMLElement>('#paginacion')!;
+  const pages = document.querySelector<HTMLElement>('#paginas')!;
+  const tpl = document.querySelector<HTMLTemplateElement>('#tpl-pagina')!;
+  const prev = pager.querySelector<HTMLButtonElement>('[data-nav="prev"]')!;
+  const next = pager.querySelector<HTMLButtonElement>('[data-nav="next"]')!;
   const cards = [...document.querySelectorAll<HTMLElement>('[data-product]')];
+  const pageSize = Number(form.dataset.pageSize) || 8;
 
+  // Sin JavaScript se ve el catálogo completo; con JavaScript se muestran buscador, filtros y páginas.
   form.classList.remove('hidden');
-  form.classList.add('flex', 'flex-col');
 
   const valid = (select: HTMLSelectElement, value: string | null) =>
     value && [...select.options].some((o) => o.value === value) ? value : '';
 
-  // Estado inicial desde la URL (?cat=...&talle=...), así los filtros se pueden compartir.
+  // Estado inicial desde la URL (?q=...&cat=...&talle=...&pagina=...), así se puede compartir.
   const params = new URLSearchParams(location.search);
+  q.value = params.get('q') ?? '';
   cat.value = valid(cat, params.get('cat'));
   talle.value = valid(talle, params.get('talle'));
+  let page = Math.max(1, Number.parseInt(params.get('pagina') ?? '1', 10) || 1);
 
-  function apply(updateUrl: boolean) {
-    let visible = 0;
-    for (const card of cards) {
-      const okCat = !cat.value || card.dataset.category === cat.value;
-      const okTalle = !talle.value || (card.dataset.sizes ?? '').split('|').includes(talle.value);
-      const show = okCat && okTalle;
-      card.hidden = !show;
-      if (show) visible++;
-    }
-    status.textContent = visible === 1 ? '1 producto' : `${visible} productos`;
-    empty.classList.toggle('hidden', visible > 0);
-
-    if (updateUrl) {
-      const q = new URLSearchParams();
-      if (cat.value) q.set('cat', cat.value);
-      if (talle.value) q.set('talle', talle.value);
-      const qs = q.toString();
-      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
-    }
+  function matches(card: HTMLElement) {
+    const words = normalize(q.value).split(/\s+/).filter(Boolean);
+    const text = card.dataset.search ?? '';
+    return (
+      (!cat.value || card.dataset.category === cat.value) &&
+      (!talle.value || (card.dataset.sizes ?? '').split('|').includes(talle.value)) &&
+      words.every((w) => text.includes(w))
+    );
   }
 
-  form.addEventListener('change', () => apply(true));
-  form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('reset', () => setTimeout(() => apply(true)));
+  function syncUrl() {
+    const u = new URLSearchParams();
+    if (q.value.trim()) u.set('q', q.value.trim());
+    if (cat.value) u.set('cat', cat.value);
+    if (talle.value) u.set('talle', talle.value);
+    if (page > 1) u.set('pagina', String(page));
+    const qs = u.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  function render(opts: { updateUrl?: boolean } = {}) {
+    const found = cards.filter(matches);
+    const totalPages = Math.max(1, Math.ceil(found.length / pageSize));
+    page = Math.min(page, totalPages);
+    const start = (page - 1) * pageSize;
+    const visible = new Set(found.slice(start, start + pageSize));
+    for (const card of cards) card.hidden = !visible.has(card);
+
+    const total = found.length === 1 ? '1 producto' : `${found.length} productos`;
+    status.textContent =
+      totalPages > 1
+        ? `${total} · mostrando ${start + 1}–${start + visible.size} (página ${page} de ${totalPages})`
+        : total;
+    empty.classList.toggle('hidden', found.length > 0);
+
+    pager.classList.toggle('hidden', totalPages <= 1);
+    prev.disabled = page === 1;
+    next.disabled = page === totalPages;
+    pages.replaceChildren(
+      ...Array.from({ length: totalPages }, (_, i) => {
+        const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+        const btn = li.querySelector('button')!;
+        btn.textContent = String(i + 1);
+        btn.dataset.page = String(i + 1);
+        btn.setAttribute('aria-label', `Página ${i + 1}`);
+        if (i + 1 === page) btn.setAttribute('aria-current', 'page');
+        return li;
+      }),
+    );
+    if (opts.updateUrl) syncUrl();
+  }
+
+  function goTo(n: number) {
+    page = n;
+    render({ updateUrl: true });
+    // Llevamos la vista y el foco al inicio de los resultados.
+    status.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    status.focus({ preventScroll: true });
+  }
+
+  let timer: number | undefined;
+  q.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      page = 1;
+      render({ updateUrl: true });
+    }, 150);
+  });
+  form.addEventListener('change', (e) => {
+    if (e.target === q) return;
+    page = 1;
+    render({ updateUrl: true });
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    q.blur(); // en el celular, cierra el teclado
+  });
+  form.addEventListener('reset', () =>
+    setTimeout(() => {
+      page = 1;
+      render({ updateUrl: true });
+    }),
+  );
   document.querySelector('#limpiar-vacio')!.addEventListener('click', () => {
     form.reset();
-    cat.focus();
+    q.focus();
+  });
+  prev.addEventListener('click', () => goTo(page - 1));
+  next.addEventListener('click', () => goTo(page + 1));
+  pages.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-page]');
+    if (btn) goTo(Number(btn.dataset.page));
   });
 
-  apply(false);
+  render({ updateUrl: location.search !== "" });
 </script>

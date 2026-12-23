@@ -16,6 +16,8 @@ export const SITE = {
   whatsappNumber: '5491100000000',
   currency: 'ARS',
   taxNotice: 'Precio sin impuestos nacionales',
+  /** Cantidad de productos por página en el catálogo. */
+  catalogPageSize: 8,
 } as const;
 
 /**
