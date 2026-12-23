@@ -17,6 +17,24 @@
   html {
     @apply bg-arena-50 text-carbon-900 antialiased;
   }
+  /* Con viewport-fit=cover, evita que la muesca o la barra inferior del iPhone tapen contenido. */
+  body > header, body > main, body > footer {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  body > footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* Lugar para el botón flotante de WhatsApp: ni el final del pie ni un elemento enfocado quedan debajo.
+     Desde 85rem el botón entra en el margen lateral y no hace falta. */
+  @media (width < 85rem) {
+    html:has(.wa-float) {
+      scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    body:has(.wa-float) > footer {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-terracota-700;
   }

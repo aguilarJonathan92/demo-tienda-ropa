@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tramasur.example.com/sitemap-index.xml
+Sitemap: https://demo-tienda-ropa.netlify.app/sitemap-index.xml

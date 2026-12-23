@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { SITE } from '../config/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 
 interface Props {
   title?: string;
@@ -22,7 +23,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
 <html lang={SITE.lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -52,5 +53,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
       <slot />
     </main>
     <Footer />
+    {/* Las páginas de producto ya tienen su propio botón de WhatsApp. */}
+    {type !== 'product' && <WhatsAppFloat />}
   </body>
 </html>

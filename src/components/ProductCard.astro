@@ -43,7 +43,7 @@ const { product, eager = false } = Astro.props;
       <span class="sr-only">Talles: </span>{product.sizes.join(' · ')}
     </p>
     <div class="mt-auto pt-2">
-      <Price value={product.price} />
+      <Price value={product.price} withoutTax={product.priceWithoutTax} />
     </div>
   </div>
 </li>

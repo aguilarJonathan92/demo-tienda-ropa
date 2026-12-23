@@ -13,7 +13,11 @@ export const SITE = {
    * Número de WhatsApp en formato internacional, solo dígitos, sin "+", espacios ni guiones.
    * Argentina celular: 54 9 + característica sin 0 + número sin 15. Ej.: 5491112345678
    */
-  whatsappNumber: '5491100000000',
+  whatsappNumber: '5493795003092',
+  /** Texto al inicio del mensaje de pedido de un producto. Dejalo vacío ('') en una tienda real. */
+  whatsappOrderPrefix: '[Prueba desde la demo]',
+  /** Lado del botón flotante de WhatsApp: 'left' (izquierda) o 'right' (derecha, donde está el cartel de Netlify). */
+  whatsappFloatPosition: 'left' as 'left' | 'right',
   currency: 'ARS',
   taxNotice: 'Precio sin impuestos nacionales',
   /** Cantidad de productos por página en el catálogo. */

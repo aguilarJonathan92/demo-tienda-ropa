@@ -2,7 +2,7 @@
 
 > **Sitio de demostración.** Trama Sur es una marca **ficticia**: los productos, precios y datos de contacto son inventados. El proyecto sirve para mostrar a posibles clientes cómo puede verse y funcionar la tienda online de una marca de ropa.
 
-**Demo en línea:** _(pendiente: agregar el enlace cuando se publique)_
+**Demo en línea:** <https://demo-tienda-ropa.netlify.app>
 
 ![Captura de la página de inicio de Trama Sur](docs/captura.png)
 
@@ -14,7 +14,8 @@ _(Pendiente: guardar una captura del sitio en `docs/captura.png`.)_
 - **Catálogo** con buscador que filtra mientras escribís (sin distinguir tildes ni mayúsculas), filtros por categoría y talle, y paginación. La búsqueda queda en la URL para poder compartirla, por ejemplo `/catalogo?q=jean&talle=42&pagina=2`.
 - **Página de cada producto** con foto, precio, detalles, selección de talle y productos relacionados.
 - **Pedido por WhatsApp:** el botón pide elegir un talle y abre el chat con producto, talle, precio y enlace ya escritos.
-- **Precios en pesos argentinos** con la leyenda "Precio sin impuestos nacionales".
+- **Botón flotante de WhatsApp** para consultas generales, en todas las páginas menos las de producto.
+- **Precios en pesos argentinos** con el precio final y, debajo, el "Precio sin impuestos nacionales".
 - **Pie** con redes sociales, contacto y la leyenda "Sitio de demostración".
 - **Pensado primero para el celular**, rápido (imágenes WebP en varios tamaños y casi nada de JavaScript) y accesible (HTML semántico, foco visible, enlace para saltar al contenido, textos alternativos y avisos para lectores de pantalla).
 - **SEO básico:** título y descripción por página, URL canónica, Open Graph, sitemap, `robots.txt` y datos estructurados de schema.org.
@@ -55,7 +56,7 @@ src/
 ├── components/            Encabezado, pie, tarjeta de producto, precio, íconos y JSON-LD
 ├── pages/                 Inicio, catálogo, producto/[slug], créditos y 404
 └── styles/global.css      Tailwind y la paleta de colores de la marca
-public/                    favicon y robots.txt
+public/                    favicon, robots.txt y _headers (encabezados de seguridad de Netlify)
 astro.config.mjs           Dominio del sitio, Tailwind y sitemap
 ```
 
@@ -65,7 +66,7 @@ astro.config.mjs           Dominio del sitio, Tailwind y sitemap
 
 Editá `whatsappNumber` en `src/config/site.ts`. Es el único lugar donde aparece el número. Va solo con dígitos, en formato internacional y sin `+`, espacios ni guiones. Para un celular argentino es `54` + `9` + la característica sin el 0 + el número sin el 15. Por ejemplo, `5491112345678`.
 
-En el mismo archivo están las redes sociales (`SOCIAL`), los datos de contacto del pie (`CONTACT`) y la cantidad de productos por página (`catalogPageSize`).
+En el mismo archivo están el lado del botón flotante (`whatsappFloatPosition`), el texto "[Prueba desde la demo]" que encabeza los pedidos (`whatsappOrderPrefix`), las redes sociales (`SOCIAL`), los datos de contacto del pie (`CONTACT`) y la cantidad de productos por página (`catalogPageSize`).
 
 ### Productos
 
@@ -76,7 +77,8 @@ Los productos están en `src/data/products.ts`. Para agregar uno, copiá un bloq
   slug: 'remera-basica-azul',          // URL: /producto/remera-basica-azul (único, sin espacios ni tildes)
   name: 'Remera básica azul',
   category: 'remeras',                 // una de las categorías de CATEGORIES
-  price: 18900,                        // en pesos, solo el número
+  price: 18900,                        // precio final en pesos, solo el número
+  priceWithoutTax: 15620,              // sin impuestos nacionales (en la demo: price / 1,21)
   sizes: ['S', 'M', 'L', 'XL', 'XXL'], // o ['Único']
   description: 'Texto corto para la tarjeta y la página del producto.',
   details: ['100% algodón', 'Corte regular'],
@@ -88,9 +90,9 @@ Los productos están en `src/data/products.ts`. Para agregar uno, copiá un bloq
 
 La foto va en `src/assets/products/`. Si es de otra persona, anotá su origen en `src/data/imageCredits.ts` y en `CREDITOS-IMAGENES.md`.
 
-### Antes de publicar
+### Dominio
 
-Cambiá el dominio provisorio `tramasur.example.com` en `site` de `astro.config.mjs` y en la línea `Sitemap:` de `public/robots.txt`.
+Si cambia el dominio del sitio, actualizalo en `site` de `astro.config.mjs` y en la línea `Sitemap:` de `public/robots.txt`.
 
 ## Créditos de imágenes
 

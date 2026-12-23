@@ -1,0 +1,50 @@
+---
+import { SITE } from '../config/site';
+import { GENERAL_INQUIRY, whatsappUrl } from '../lib/format';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+---
+
+<aside aria-label="Contacto rápido">
+  <a
+    href={whatsappUrl(GENERAL_INQUIRY)}
+    class:list={['wa-float', `wa-float--${SITE.whatsappFloatPosition}`]}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Escribinos por WhatsApp (se abre en una pestaña nueva)"
+  >
+    <WhatsAppIcon class="h-8 w-8 fill-current" />
+  </a>
+</aside>
+
+<style>
+  .wa-float {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    display: flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #1a7f4b;
+    color: #fff;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+    transition: background-color 0.15s;
+  }
+  .wa-float--left {
+    left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+  .wa-float--right {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+  .wa-float:hover {
+    background: #156b3f;
+  }
+  /* Doble anillo: se distingue tanto sobre el fondo claro como sobre el pie oscuro. */
+  .wa-float:focus-visible {
+    outline: 3px solid var(--color-carbon-900);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
+  }
+</style>

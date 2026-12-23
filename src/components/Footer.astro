@@ -1,11 +1,11 @@
 ---
 import { CONTACT, SITE, SOCIAL } from '../config/site';
 import { CATEGORIES } from '../data/products';
-import { whatsappUrl } from '../lib/format';
+import { GENERAL_INQUIRY, whatsappUrl } from '../lib/format';
 import SocialIcon from './SocialIcon.astro';
 
 const year = new Date().getFullYear();
-const waHref = whatsappUrl(`¡Hola ${SITE.name}! Quería hacerles una consulta.`);
+const waHref = whatsappUrl(GENERAL_INQUIRY);
 const iconLink =
   'flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-arena-200/40 text-arena-100 transition hover:bg-arena-50 hover:text-carbon-900';
 const linkClass = 'text-arena-200 hover:text-white hover:underline underline-offset-4';
