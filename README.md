@@ -1,43 +1,38 @@
-# Astro Starter Kit: Minimal
+# Trama Sur — tienda de ropa de demostración
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Sitio estático de una marca **ficticia**, hecho para mostrar a posibles clientes.
+Astro + TypeScript + Tailwind CSS. Sin backend: los pedidos se hacen por WhatsApp.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Comandos
 
-## 🚀 Project Structure
+| Comando           | Qué hace                                   |
+| ----------------- | ------------------------------------------ |
+| `npm install`     | Instala dependencias (Node 22.12 o mayor)  |
+| `npm run dev`     | Servidor de desarrollo en localhost:4321   |
+| `npm run check`   | Revisa tipos y errores en `.astro` y `.ts` |
+| `npm run build`   | Genera el sitio estático en `dist/`        |
+| `npm run preview` | Sirve `dist/` para probar el build         |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Qué editar
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+- **Número de WhatsApp, nombre y textos generales:** `src/config/site.ts`
+  (campo `whatsappNumber`, solo dígitos en formato internacional, p. ej. `5491112345678`).
+- **Productos, precios, talles y categorías:** `src/data/products.ts`
+  (cada producto es un bloque; las instrucciones están arriba del archivo).
+- **Fotos de productos:** `src/assets/products/`. El nombre del archivo va en el campo `image`.
+  Si agregás fotos de terceros, anotá su origen en `src/data/imageCredits.ts` y en `CREDITOS-IMAGENES.md`.
+- **Dominio:** `site` en `astro.config.mjs` y la línea `Sitemap:` de `public/robots.txt`.
+- **Colores y tipografías:** bloque `@theme` de `src/styles/global.css`.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Funciones
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- Inicio, catálogo con filtros por categoría y talle (los filtros quedan en la URL, p. ej. `/catalogo?cat=camisas&talle=M`) y una página por producto.
+- Botón "Pedir por WhatsApp" que pide elegir talle y abre el chat con producto, talle, precio y enlace ya escritos.
+- Precios en pesos con la leyenda "Precio sin impuestos nacionales".
+- Imágenes optimizadas (WebP, varios tamaños), HTML semántico, enlace para saltar al contenido, foco visible.
+- SEO: título y descripción por página, URL canónica, Open Graph, sitemap, robots.txt y datos estructurados (schema.org).
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Imágenes
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Todas las fotos son de Wikimedia Commons con licencia CC0 o CC BY 2.0. El detalle está en
+[`CREDITOS-IMAGENES.md`](CREDITOS-IMAGENES.md) y en la página `/creditos` del sitio.

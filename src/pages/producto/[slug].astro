@@ -5,6 +5,8 @@ import Layout from '../../layouts/Layout.astro';
 import Price from '../../components/Price.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import WhatsAppIcon from '../../components/WhatsAppIcon.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SITE } from '../../config/site';
 import { PRODUCTS, getCategoryLabel, type Product } from '../../data/products';
 import { getProductImage } from '../../lib/images';
 import { whatsappMessage, whatsappUrl } from '../../lib/format';
@@ -25,10 +27,27 @@ const singleSize = product.sizes.length === 1 ? product.sizes[0] : undefined;
 const fallbackHref = whatsappUrl(
   whatsappMessage({ name: product.name, price: product.price, size: singleSize, url: pageUrl }),
 );
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  description: product.description,
+  image: new URL(ogImage.src, Astro.site).href,
+  category: getCategoryLabel(product.category),
+  brand: { '@type': 'Brand', name: SITE.name },
+  offers: {
+    '@type': 'Offer',
+    url: pageUrl,
+    priceCurrency: SITE.currency,
+    price: product.price,
+    availability: 'https://schema.org/InStock',
+  },
+};
 const related = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
 ---
 
 <Layout title={product.name} description={product.description} image={ogImage.src} type="product">
+  <JsonLd slot="head" data={jsonLd} />
   <div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
     <nav aria-label="Ruta de navegación" class="text-sm text-carbon-700">
       <ol class="flex flex-wrap gap-1">
