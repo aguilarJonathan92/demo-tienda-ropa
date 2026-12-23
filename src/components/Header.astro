@@ -1,0 +1,35 @@
+---
+import { SITE } from '../config/site';
+
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/catalogo', label: 'Catálogo' },
+  { href: '/creditos', label: 'Créditos' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="sticky top-0 z-20 border-b border-arena-200 bg-arena-50/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <a href="/" class="font-display text-xl font-bold tracking-tight text-carbon-900">
+      {SITE.name}
+    </a>
+    <nav aria-label="Principal">
+      <ul class="flex gap-1 text-sm sm:gap-4 sm:text-base">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                aria-current={path === l.href ? 'page' : undefined}
+                class="inline-block rounded px-2 py-2 text-carbon-700 hover:text-terracota-700 aria-[current=page]:font-semibold aria-[current=page]:text-carbon-900 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

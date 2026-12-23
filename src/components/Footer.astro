@@ -1,0 +1,16 @@
+---
+import { SITE } from '../config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-16 border-t border-arena-200 bg-carbon-900 text-arena-100">
+  <div class="mx-auto max-w-6xl space-y-3 px-4 py-10 text-sm">
+    <p class="font-display text-lg">{SITE.name}</p>
+    <p class="text-arena-200">{SITE.tagline}.</p>
+    <p class="font-semibold uppercase tracking-wide">Sitio de demostración</p>
+    <p class="text-arena-200">
+      Marca y productos ficticios. Fotos con licencia libre: <a href="/creditos" class="underline hover:text-white">ver créditos</a>.
+    </p>
+    <p class="text-arena-200">© {year} {SITE.name}</p>
+  </div>
+</footer>
