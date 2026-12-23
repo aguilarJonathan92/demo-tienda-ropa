@@ -1,16 +1,65 @@
 ---
-import { SITE } from '../config/site';
+import { CONTACT, SITE, SOCIAL } from '../config/site';
+import { CATEGORIES } from '../data/products';
+import { whatsappUrl } from '../lib/format';
+import SocialIcon from './SocialIcon.astro';
+
 const year = new Date().getFullYear();
+const waHref = whatsappUrl(`¡Hola ${SITE.name}! Quería hacerles una consulta.`);
+const iconLink =
+  'flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-arena-200/40 text-arena-100 transition hover:bg-arena-50 hover:text-carbon-900';
+const linkClass = 'text-arena-200 hover:text-white hover:underline underline-offset-4';
 ---
 
-<footer class="mt-16 border-t border-arena-200 bg-carbon-900 text-arena-100">
-  <div class="mx-auto max-w-6xl space-y-3 px-4 py-10 text-sm">
-    <p class="font-display text-lg">{SITE.name}</p>
-    <p class="text-arena-200">{SITE.tagline}.</p>
-    <p class="font-semibold uppercase tracking-wide">Sitio de demostración</p>
-    <p class="text-arena-200">
-      Marca y productos ficticios. Fotos con licencia libre: <a href="/creditos" class="underline hover:text-white">ver créditos</a>.
-    </p>
-    <p class="text-arena-200">© {year} {SITE.name}</p>
+<footer class="mt-16 bg-carbon-900 text-arena-100">
+  <div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 text-center sm:text-left lg:grid-cols-4">
+    <div class="col-span-2">
+      <p class="font-display text-2xl font-bold">{SITE.name}</p>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-arena-200 sm:mx-0">{SITE.description}</p>
+      <ul class="mt-6 flex justify-center gap-3 sm:justify-start" aria-label="Redes sociales">
+        {
+          SOCIAL.map((s) => (
+            <li>
+              <a href={s.url} class={iconLink} target="_blank" rel="noopener noreferrer">
+                <SocialIcon icon={s.icon} />
+                <span class="sr-only">{s.name} (se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={waHref} class={iconLink} target="_blank" rel="noopener noreferrer">
+            <SocialIcon icon="whatsapp" />
+            <span class="sr-only">WhatsApp (se abre en una pestaña nueva)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <nav aria-labelledby="pie-tienda">
+      <h2 id="pie-tienda" class="text-sm font-semibold uppercase tracking-wider text-white">Tienda</h2>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a href="/catalogo" class={linkClass}>Todo el catálogo</a></li>
+        {CATEGORIES.map((c) => <li><a href={`/catalogo?cat=${c.id}`} class={linkClass}>{c.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Contacto</h2>
+      <ul class="mt-4 space-y-2 text-sm text-arena-200">
+        <li><a href={waHref} class={linkClass} target="_blank" rel="noopener noreferrer">Escribinos por WhatsApp</a></li>
+        <li>{CONTACT.hours}</li>
+        <li>{CONTACT.location}</li>
+        <li>Envíos a todo el país</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-arena-200/20">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-5 text-xs text-arena-200 sm:flex-row sm:justify-between">
+      <p>© {year} {SITE.name}. Marca y productos ficticios.</p>
+      <p class="font-semibold uppercase tracking-widest text-white">Sitio de demostración</p>
+      <p><a href="/creditos" class={linkClass}>Créditos de imágenes</a></p>
+    </div>
   </div>
 </footer>

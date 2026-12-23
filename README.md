@@ -17,6 +17,7 @@ Astro + TypeScript + Tailwind CSS. Sin backend: los pedidos se hacen por WhatsAp
 
 - **Número de WhatsApp, nombre y textos generales:** `src/config/site.ts`
   (campo `whatsappNumber`, solo dígitos en formato internacional, p. ej. `5491112345678`).
+- **Redes sociales y datos de contacto del pie:** `SOCIAL` y `CONTACT` en `src/config/site.ts`.
 - **Productos, precios, talles y categorías:** `src/data/products.ts`
   (cada producto es un bloque; las instrucciones están arriba del archivo).
 - **Fotos de productos:** `src/assets/products/`. El nombre del archivo va en el campo `image`.

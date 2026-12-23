@@ -17,3 +17,20 @@ export const SITE = {
   currency: 'ARS',
   taxNotice: 'Precio sin impuestos nacionales',
 } as const;
+
+/**
+ * Redes sociales que aparecen en el pie del sitio.
+ * Reemplazá cada `url` por el perfil real. Borrá una línea para ocultar esa red.
+ * (Por ser una demo, apuntan a la página principal de cada red.)
+ */
+export const SOCIAL = [
+  { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/' },
+  { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/' },
+  { name: 'TikTok', icon: 'tiktok', url: 'https://www.tiktok.com/' },
+] as const;
+
+/** Datos de contacto que se muestran en el pie. */
+export const CONTACT = {
+  hours: 'Lunes a viernes de 10 a 19 h',
+  location: 'Buenos Aires, Argentina',
+} as const;
